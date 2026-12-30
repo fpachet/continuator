@@ -8,6 +8,7 @@ from typing import Iterable
 import mido
 import numpy as np
 
+from ctor.midi.piano import piano_output
 from midi_stuff.mini_muse import Note
 
 
@@ -171,6 +172,13 @@ class MidiContinuatorBase:
     def all_midi_files_from_path(path_string):
         path = pathlib.Path(path_string)
         return list(path.glob("*.mid")) + list(path.glob("*.midi"))
+
+    @staticmethod
+    def prepare_piano_output(notes):
+        """Keep learned notes and their handoff separate from the played keys."""
+        output = piano_output(notes)
+        MidiContinuatorBase.set_delta_notes(output)
+        return output
 
     def _realizable_viewpoint_sequence(self, vp_seq: Iterable[object]) -> list[object]:
         midi_store = self._midi_store()
@@ -388,13 +396,17 @@ class MidiContinuatorBase:
         if tempo == -1 and self.tempo_msgs:
             average_tempo = int(np.sum(self.tempo_msgs) / len(self.tempo_msgs))
             mido_sequence.insert(0, mido.MetaMessage(type="set_tempo", tempo=average_tempo))
-        current_time = 0
+        # Quantize absolute event times once. Rounding each delta separately
+        # accumulates drift, especially around the short piano retrigger gaps.
+        # The stable absolute-time ordering above also preserves off-before-on
+        # at a restrike when both events round to the same MIDI tick. A raw
+        # zero-length note retains its own on-before-off order.
+        current_tick = 0
         for msg in mido_sequence:
-            delta_in_beats = msg.time - current_time
-            delta_in_ticks = int(mid.ticks_per_beat * delta_in_beats)
-            msg.time = delta_in_ticks
+            absolute_tick = round(mid.ticks_per_beat * msg.time)
+            msg.time = absolute_tick - current_tick
             track.append(msg)
-            current_time += delta_in_beats
+            current_tick = absolute_tick
         return mid
 
     def get_longest_subsequence_with_train(self, address_sequence):
