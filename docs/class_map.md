@@ -8,7 +8,8 @@
 | `ctor.sequence_model.Boundary` | Generic START/END markers. |
 | External `vo_regular_bp.OrderStackModel` | Variable-order transition counts and context graphs. |
 | External `vo_regular_bp.VirtualAugmentedOrderStackModel` | Symbolic counts under optional virtual transforms. |
-| External `SingletonAvoidingBackoffPolicy` | Default practical order/backoff policy. |
+| External `SharedBackoffPolicy` | Fixed-horizon shared inference. Fixed with 2% escape is the default, local is optional. |
+| External `SingletonAvoidingBackoffPolicy` | Independent stack, also used for first-hit and virtual generation by default. |
 | `ctor.constraints.ConstraintProblem` | Equality and one-of positional constraints. |
 | External `vo_regular_bp.ConstraintSet` | Positional and regular constraints, including forbidden motifs. |
 | `ctor.midi.MidiContinuatorBase` | MIDI parsing/writing, note timing and coherent realization. |

@@ -6,8 +6,14 @@ learned rhythmic and overlap information without tokenizing every timing detail.
 
 There is one maintained engine: the external `vo_regular_bp` order-stack
 library. `Continuator2` is the MIDI entry point; `SequenceModel` provides generic
-integer, text, chord and other symbolic generation. The default policy backs
-off from singleton contexts to encourage variety while respecting constraints.
+integer, text, chord and other symbolic generation. Standard fixed-length
+requests use a shared suffix graph. Above order one the source can skip
+a singleton or escape a row with multiple successors with 2% probability.
+Conditioning on the whole request can make an escape certain.
+
+See [backoff choices](docs/public_api.md#backoff-policies) for fixed,
+local and independent policies. Virtual augmentation and first-hit requests
+default to the independent singleton stack.
 
 ## Installation
 

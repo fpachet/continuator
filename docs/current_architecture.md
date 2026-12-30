@@ -45,6 +45,14 @@ Markov adapter have been removed; see [migration.md](migration.md).
 
 ## Generation semantics
 
+The standard fixed-length source uses one suffix graph shared across
+orders. The external BP library integrates singleton decisions and 2%
+multi-successor escape into the source distribution before conditioning.
+An emission updates the retained history even if it used a shorter row.
+The local and independent variants remain explicit choices. Virtual MIDI
+augmentation and first-hit requests default to the independent stack.
+See [backoff policies](public_api.md#backoff-policies).
+
 Unprompted fixed sampling starts from an empirical distribution over learned
 symbols. A hidden synthetic root adds those priors to an OrderStackModel; the
 external backend still performs all constrained inference. An explicit START
@@ -82,9 +90,9 @@ expensive per-length diagnostic enumeration off the generation path.
 ## Dependency and release
 
 The dependency is pinned to immutable backend commit
-`ae05b8799a9698d986afbe2b010194b32aa2c678`, which includes shared first-hit backward
-messages. This replaces v0.1.1's separate inference pass for every candidate
-length. The full upstream tests and the Continuator contract are checked against
+`314a44db2d5a5df1a5819de37d1039ad111c706a`. It supports fixed and local shared
+backoff, shared first-hit inference and optimized positional messages.
+The upstream tests and the Continuator contract are checked against
 that revision. Continuator 2.0 makes the removal of older engine APIs explicit.
 
 Run `python -m pytest -q` for active coverage and

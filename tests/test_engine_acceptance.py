@@ -92,3 +92,15 @@ def test_vo_final_one_of_can_choose_note_instead_of_end():
     constraints = ConstraintProblem(length=3)
     constraints.at(2).one_of([engine.get_viewpoint(notes[-1]), engine.get_end_vp()])
     assert engine.sample_sequence(length=3, constraints=constraints) is not None
+
+
+def test_midi_default_escapes_for_a_required_lower_order_transition():
+    engine = VORegularBPContinuator(kmax=2)
+    for pitches in ([60, 61, 62], [60, 61, 63], [64, 61, 65]):
+        engine.learn_phrase(phrase(pitches), False)
+    target = engine.get_viewpoint(phrase([65])[0])
+    assert engine.policy.escape_probability == 0.02
+    assert engine.continue_sequence(phrase([60, 61]), length=1, constraints={0: target}) == [target]
+    step, = engine.get_last_generation_trace()
+    assert step["policy"] == "shared_fixed"
+    assert step["escaped_orders"] == [2] and step["skipped_orders"] == []

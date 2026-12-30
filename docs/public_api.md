@@ -96,6 +96,50 @@ For prefixes, an already learned viewpoint takes precedence. If raw objects
 can themselves equal learned viewpoints (for example an integer-to-integer
 mapping), explicitly map the prefix with get_viewpoint before passing it.
 
+## Backoff policies
+
+The `policy` keyword has the same meaning on `SequenceModel` and
+`Continuator2`. For ordinary fixed-length generation the default is
+`vo_regular_bp.DEFAULT_CONTINUATOR_POLICY`. The three choices are
+
+```python
+import vo_regular_bp as bp
+from ctor.sequence_model import SequenceModel
+
+fixed = SequenceModel(policy=bp.SharedBackoffPolicy("fixed", escape_probability=0.02))
+local = SequenceModel(policy=bp.SharedBackoffPolicy("local"))
+stack = SequenceModel(policy=bp.SingletonAvoidingBackoffPolicy())
+```
+
+- **Fixed** counts learned successors before constraints. Above order one,
+  a singleton is accepted with prior probability 1/(k+1). A row with
+  multiple successors can escape to a shorter row with probability 0.02.
+  After a singleton decline its symbol is suppressed at intermediate
+  orders. Escaping a multi-successor row adds no suppression. Order one
+  always retains its full learned support. The posterior draw includes
+  all these decisions and the probability of completing the request.
+- **Local** counts only successors with a positive shared future. An
+  empty row is bypassed at no cost. This law depends on the request.
+- **Independent** tests each cutoff in its own graph, then chooses an
+  order while sampling. Select this for the earlier generation behavior.
+
+Changing the policy changes seeded outputs. An explicit
+`bp.SharedBackoffPolicy("fixed")` uses zero escape and can assign zero
+mass to a request whose only solution needs a multi-successor escape.
+Plan cache keys include the policy settings. Training counts are unchanged.
+
+First-hit methods (`continue_until`, `continue_until_end`) use the
+independent backend. For a shared policy they use its `singleton` rule.
+Virtual augmentation defaults to the independent stack. A virtual source
+with lazy transforms cannot be combined with an explicit shared policy.
+
+For each step, `last_trace` on a symbolic model and
+`get_last_generation_trace()` on a MIDI model distinguish `skipped_orders`
+(declined singletons) and `escaped_orders` (declined multi-successor rows).
+A single step may contain several declines. No decline emits a symbol.
+Diagnostics report `shared_fixed_positional` or `shared_fixed_regular`
+for the two default fixed-length paths.
+
 ## Generation contract
 
 - Unprompted fixed generation uses free initial symbols; it can generate a

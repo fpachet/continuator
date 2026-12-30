@@ -1,7 +1,10 @@
 from unittest.mock import patch
 
 import pytest
-from vo_regular_bp import ConstraintSet, LongestFeasiblePolicy, OrderStackModel
+from vo_regular_bp import (
+    DEFAULT_CONTINUATOR_POLICY, ConstraintSet, LongestFeasiblePolicy, OrderStackModel,
+    SharedBackoffPolicy, SingletonAvoidingBackoffPolicy,
+)
 
 from ctor.belief_propag import NoSolutionErrorInBP
 from ctor.constraints import ConstraintProblem
@@ -219,3 +222,27 @@ def test_clear_memory_discards_generation_and_caches():
     assert m.sample_sequence(2) is None
     m.learn_sequence([7, 8])
     assert m.sample_sequence(2) == [7, 8]
+
+
+def test_fixed_escape_default_and_policy_cache_isolation():
+    model = SequenceModel(kmax=2)
+    model.learn_sequences(["ABC", "ABJ", "QBE"])
+    assert model.policy == SharedBackoffPolicy("fixed", escape_probability=0.02)
+
+    def draw():
+        return model.continue_sequence("AB", length=1, constraints={0: "E"})
+
+    assert draw() == ["E"]
+    assert model.last_trace[0].escaped_orders == (2,)
+    assert model.last_trace[0].skipped_orders == ()
+    model.policy = SharedBackoffPolicy("fixed")
+    assert draw() is None
+    for policy in (SharedBackoffPolicy("local"), SingletonAvoidingBackoffPolicy()):
+        model.policy = policy
+        assert draw() == ["E"]
+        assert not model.last_trace[0].escaped_orders
+    model.policy = DEFAULT_CONTINUATOR_POLICY
+    assert draw() == ["E"]
+    assert model.cache_misses == 4 and model.cache_hits == 1
+    assert model.continue_until_end("AB", min_length=2, max_length=2)[-1] == model.end_symbol
+    assert model.get_last_generation_diagnostics()["backend"] == "order_stack_until"

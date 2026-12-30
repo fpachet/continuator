@@ -6,6 +6,11 @@ SequenceModel. The classic/context-BP source and comparison audit are preserved
 in `codex/archive-three-engines-2026-10-19`; recovery instructions are in
 [migration.md](migration.md).
 
+## Shared backoff integration
+
+The standard fixed-length default uses [fixed shared backoff with 2% escape](public_api.md#backoff-policies).
+The benchmark figures and test counts below describe the earlier independent stack.
+
 ## Completed work
 
 - Fixed all three audited VO gaps: free-initial generation, emitted START at

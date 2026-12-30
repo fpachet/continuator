@@ -8,7 +8,7 @@ from dataclasses import astuple, dataclass, is_dataclass, replace
 import random
 
 from vo_regular_bp import (
-    ConstraintSet, OrderStackModel, SingletonAvoidingBackoffPolicy,
+    DEFAULT_CONTINUATOR_POLICY, ConstraintSet, OrderStackModel, SharedBackoffPolicy,
     prepare_constrained_order_stack_plan, prepare_until_order_stack,
 )
 
@@ -47,7 +47,7 @@ class SequenceModel:
         self.end_symbol = Boundary("END") if end_symbol is None else end_symbol
         self._free_symbol = Boundary("FREE")
         self.rng = random.Random(seed)
-        self.policy = policy or SingletonAvoidingBackoffPolicy()
+        self.policy = DEFAULT_CONTINUATOR_POLICY if policy is None else policy
         self.cache_size, self.cache_bytes = cache_size, cache_bytes
         self._model_factory = _model_factory
         self._sequences = []
@@ -252,10 +252,13 @@ class SequenceModel:
         # horizon. Keep it uncached rather than underestimating its memory.
         if spec is not None:
             key = None
+        # Shared BP has a fixed horizon. First-hit inference keeps the
+        # independent stack and the configured singleton rule.
+        policy = self.policy.singleton if isinstance(self.policy, SharedBackoffPolicy) else self.policy
         try:
             backend = self._prepare(key, lambda: prepare_until_order_stack(
                 model, prefix=context, stop=stop, min_length=min_length, max_length=max_length,
-                constraints=spec, policy=self.policy,
+                constraints=spec, policy=policy,
             ), length=max_length)
             return self._sample(backend)
         except ValueError as exc:

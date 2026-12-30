@@ -80,12 +80,15 @@ Legacy decay settings are ignored with a deprecation warning. The local Gradio
 UI no longer advertises them. The maintained package retains optional local
 MIDI support.
 
+## Fixed-length generation
+
+The standard fixed-length default changed to fixed shared backoff with
+2% escape. To reproduce earlier calls, pass
+`policy=vo_regular_bp.SingletonAvoidingBackoffPolicy()` to the constructor.
+Rebuild cached plans when switching strategies. See the [API guide](public_api.md#backoff-policies).
+
 ## Backend pin
 
-The backend is pinned to commit `ae05b8799a9698d986afbe2b010194b32aa2c678` rather
-than an editable checkout or moving branch. That commit contains shared
-first-hit inference; the previous v0.1.1 implementation prepared every candidate
-length separately. Fixed-length cold inference is slower at this backend
-revision, but prefix-independent cached plans make repeated requests inexpensive.
-No algorithm was copied into this repository and no upstream release was
-published as part of this migration.
+The backend is pinned to commit `314a44db2d5a5df1a5819de37d1039ad111c706a` for shared
+backoff. This revision retains the shared first-hit inference introduced
+in the previous dependency and adds the 2% fixed-horizon preset.

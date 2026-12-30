@@ -6,6 +6,7 @@ import warnings
 from typing import Any, Hashable, Literal
 
 from vo_regular_bp import (
+    DEFAULT_CONTINUATOR_POLICY,
     ConstraintSet,
     LongestFeasiblePolicy,
     OrderStackModel,
@@ -101,12 +102,16 @@ class VORegularBPContinuator(MidiContinuatorBase):
         cache_bytes: int = 64 * 1024 * 1024,
     ) -> None:
         self.kmax = int(kmax)
-        self.policy = policy or SingletonAvoidingBackoffPolicy()
         self.start_symbol = _Start_vp()
         self.end_symbol = _End_vp()
         self.augmentation_mode: AugmentationMode = "virtual" if virtual_transposition else augmentation_mode
         if self.augmentation_mode not in {"explicit", "virtual"}:
             raise ValueError("augmentation_mode must be 'explicit' or 'virtual'")
+        if policy is None:
+            # Virtual source graphs use the independent order stack.
+            policy = (DEFAULT_CONTINUATOR_POLICY.singleton if self.augmentation_mode == "virtual"
+                      else DEFAULT_CONTINUATOR_POLICY)
+        self.policy = policy
         self.transposition_offsets = tuple(
             range(-6, 6) if transposition_offsets is None else transposition_offsets
         )
@@ -370,6 +375,7 @@ class VORegularBPContinuator(MidiContinuatorBase):
                 "candidate_orders": list(step.candidate_orders),
                 "candidate_counts": list(step.candidate_counts),
                 "skipped_orders": list(step.skipped_orders),
+                "escaped_orders": list(step.escaped_orders),
                 "skipped_symbol": self._trace_value(step.skipped_symbol),
                 "accepted_singleton": step.accepted_singleton,
                 "suppressed_skipped_symbol": step.suppressed_skipped_symbol,

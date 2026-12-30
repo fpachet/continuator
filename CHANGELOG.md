@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Default standard fixed-length MIDI and symbolic requests to fixed shared
+  backoff with 2% escape. Keep local and independent policies selectable.
+  Expose `escaped_orders` in MIDI traces. First-hit and virtual requests keep
+  their previous default. See [policy migration](docs/migration.md#fixed-length-generation).
+
 - Remove compatibility-only `ctor.continuator_gradio`, `ctor.midi_ports_poll`,
   `ctor.vo_regular_bp_continuator` and `ctor.variable_order_markov` modules.
   Use `ctor.ui.gradio_app`, `ctor.ui.midi_ports_poll`, `ctor.vo_regular_bp`

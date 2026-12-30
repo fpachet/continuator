@@ -1,8 +1,10 @@
 # Variable Order, Positional Constraints, and Singleton Avoidance
 
-This note summarizes the design discussion around the new context-BP
-Continuator. It is intended as source material for a paper rather than as API
-documentation.
+**Historical design note.** This describes the independent stack.
+The [current API](public_api.md#backoff-policies) also offers two shared
+recurrences. Fixed-length generation now defaults to a fixed stochastic
+source with 2% escape. Its backward pass includes the singleton and escape
+probabilities, so the exact fixed-source guarantee applies to that source.
 
 ## Problem
 
@@ -93,7 +95,7 @@ higher-order context has only one continuation, using it often reproduces a
 fragment of the training corpus almost literally. The classic strategy usually
 skips such singleton contexts and tries a shorter suffix instead.
 
-In the current context-BP implementation, this is represented by
+In the independent context-BP implementation, this is represented by
 `SingletonAvoidingBackoffPolicy`. After BP and constraints have filtered the
 candidates, a singleton higher-order context is accepted with probability:
 
