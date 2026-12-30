@@ -11,6 +11,57 @@ in `codex/archive-three-engines-2026-10-19`; recovery instructions are in
 The standard fixed-length default uses [fixed shared backoff with 2% escape](public_api.md#backoff-policies).
 The benchmark figures and test counts below describe the earlier independent stack.
 
+## Four production modes: implementation
+
+Continue, Answer, Vary and Generate are implemented behind
+`Continuator2.produce` and `ctor.production.ProductionRequest`/`ProductionResult`.
+See [the production contract](production_modes.md) for mode defaults, strict
+closure/anchor rules, the 32-draw limit, raw/played metadata and frontend handoff.
+Learning remains caller-owned. Ranged production uses the same fixed-horizon
+policy at each exact count. The dependency pin and external/frontend sources
+are unchanged; this feature is implemented in the backend, not deployed.
+
+Verification: **144 source tests pass**, including 60 new production cases.
+The required 100-sample, five-repeat, long-until audit passes 800 acceptance
+requests, eight probes and 1,600 rolling notes, plus all scaling cases. All four
+runnable examples pass. The separate production workload passes **500 requests**:
+100 per main mode plus 100 targeted branching Vary requests. Replay-only memory
+correctly exhausts 32 draws and clears trace/handoff instead of claiming proven
+infeasibility. New-code F/E9 static checks pass.
+
+The local small-corpus workload measures complete raw constrained calls versus
+production, including realization and piano preview. Timings are medians over
+100 requests including one cold first call, whose time is also recorded separately
+in the JSON. Most subsequent calls can reuse inference.
+This synthetic workload is not a hardware/network latency measurement.
+
+| Mode | Raw constrained call | Production |
+| --- | ---: | ---: |
+| Continue | 0.199 ms | 0.217 ms |
+| Answer | 0.315 ms | 0.332 ms |
+| Vary | 0.340 ms | 0.508 ms |
+| Generate | 0.340 ms | 0.357 ms |
+
+In the separate three-note branching Vary case, one-shot raw calls replayed the
+template 47 times out of 100. Production returned 100 valid variations using
+207 draws and rejecting 107 copies. Full-plan inference is reused across those
+request-local retries. This quality/validation cost is included in production
+latency; raw replay failures are not equivalent accepted outputs.
+
+Evidence: [production workload](../benchmarks/results/production_modes.json) and
+[full engine audit](../benchmarks/results/engine_audit_production_modes.json).
+The production report records source base `11040d9`, backend
+`314a44db2d5a5df1a5819de37d1039ad111c706a` and runtime implementation SHA-256
+`9ec125bf0a3a2c1c6a715b55b43d2b58adbcce5cc2cbf749dbe477544aa03475`.
+
+Remaining integration is frontend request/result wiring after a tested revision
+is committed and pinned. No automatic changes to the hosted frontend are part of
+this feature. Hard timed anchors may be infeasible under existing viewpoint bins
+or after piano repair; production reports that rather than weakening them.
+Ranges may prepare several horizons, so large windows cost more than an exact
+count. MIDI sub-tick precision, pedal and holds across replies remain explicit
+limits. Physical MIDI hardware was not exercised.
+
 ## Completed work
 
 - Fixed all three audited VO gaps: free-initial generation, emitted START at

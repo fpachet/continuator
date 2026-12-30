@@ -1,0 +1,181 @@
+{
+  "environment": {
+    "platform": "macOS-15.7.7-arm64-arm-64bit-Mach-O",
+    "python": "3.13.11",
+    "backend_commit": "314a44db2d5a5df1a5819de37d1039ad111c706a",
+    "base_commit": "11040d95822832d793dd92996b9d9eabea33f739",
+    "implementation_sha256": "9ec125bf0a3a2c1c6a715b55b43d2b58adbcce5cc2cbf749dbe477544aa03475"
+  },
+  "comparison": [
+    {
+      "scenario": "continue",
+      "mode": "continue",
+      "method": "raw_constrained",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.1143341436982155,
+      "median_ms": 0.1987291034311056,
+      "max_ms": 2.1143341436982155,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "continue",
+      "mode": "continue",
+      "method": "production",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 1.8724999390542507,
+      "median_ms": 0.21664542146027088,
+      "max_ms": 1.8724999390542507,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "answer",
+      "mode": "answer",
+      "method": "raw_constrained",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.2235000506043434,
+      "median_ms": 0.3149788826704025,
+      "max_ms": 2.2235000506043434,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "answer",
+      "mode": "answer",
+      "method": "production",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.1449169144034386,
+      "median_ms": 0.33191684633493423,
+      "max_ms": 2.1449169144034386,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "vary",
+      "mode": "vary",
+      "method": "raw_constrained",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.7525420300662518,
+      "median_ms": 0.34037488512694836,
+      "max_ms": 2.7525420300662518,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "vary",
+      "mode": "vary",
+      "method": "production",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.4065417237579823,
+      "median_ms": 0.5076045636087656,
+      "max_ms": 2.4065417237579823,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "generate",
+      "mode": "generate",
+      "method": "raw_constrained",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.351832576096058,
+      "median_ms": 0.34029153175652027,
+      "max_ms": 2.351832576096058,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "generate",
+      "mode": "generate",
+      "method": "production",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 2.6001250371336937,
+      "median_ms": 0.35654171369969845,
+      "max_ms": 2.6001250371336937,
+      "total_attempts": 100,
+      "rejected_copies": 0
+    },
+    {
+      "scenario": "branching_middle",
+      "mode": "vary",
+      "method": "raw_constrained",
+      "requests": 100,
+      "successes": 53,
+      "failures": {
+        "exact_replay": 47
+      },
+      "first_ms": 0.3248746506869793,
+      "median_ms": 0.09041721932590008,
+      "max_ms": 0.3248746506869793,
+      "total_attempts": 100,
+      "rejected_copies": 47
+    },
+    {
+      "scenario": "branching_middle",
+      "mode": "vary",
+      "method": "production",
+      "requests": 100,
+      "successes": 100,
+      "failures": {},
+      "first_ms": 0.4641669802367687,
+      "median_ms": 0.26181270368397236,
+      "max_ms": 1.4240830205380917,
+      "total_attempts": 207,
+      "rejected_copies": 107
+    }
+  ],
+  "replay_only": {
+    "mode": "vary",
+    "requested": {
+      "mode": "vary",
+      "note_count": null,
+      "min_notes": null,
+      "max_notes": null,
+      "close": null,
+      "return_to_opening": false,
+      "anchor_groups": 1,
+      "preserve_anchor_timing": false
+    },
+    "applied": null,
+    "prefix_depth": null,
+    "policy": {
+      "type": "SharedBackoffPolicy",
+      "parameters": {
+        "mode": "fixed",
+        "singleton": {
+          "acceptance_probability": null,
+          "min_singleton_order": 2,
+          "suppress_skipped_symbol": true,
+          "policy_name": "singleton_avoiding_backoff"
+        },
+        "escape_probability": 0.02
+      },
+      "name": "shared_fixed"
+    },
+    "end_reason": null,
+    "attempts": 32,
+    "rejected_copies": 32,
+    "failure_reason": "attempts_exhausted",
+    "last_rejection_reason": "exact_replay",
+    "raw_note_count": 0,
+    "played_note_count": 0,
+    "handoff_viewpoint": null,
+    "handoff_time": null
+  }
+}

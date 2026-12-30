@@ -205,6 +205,18 @@ class SequenceModel:
             raise ValueError("constraint position outside generated sequence")
         if length == 0:
             return []
+        try:
+            return self._sample(self._prepare_fixed_sequence(
+                length, prefix=prefix, spec=spec, start_vp=start_vp))
+        except ValueError as exc:
+            return self._no_solution(exc, raise_on_fail)
+
+    def _prepare_fixed_sequence(self, length, *, prefix, spec, start_vp=None):
+        """Bind validated fixed constraints without converting backend errors.
+
+        Production uses backend log masses for feasibility and retains this
+        backend only for retries within the current request.
+        """
         context = tuple(self._prefix_viewpoint(v) for v in ([start_vp] if start_vp is not None else prefix or ()))
         free = not context
         model = self._free_initial_model() if free else self.order_model
@@ -217,13 +229,10 @@ class SequenceModel:
                 allowed.setdefault(position, set()).add(symbol)
         fingerprint = self._fingerprint(spec)
         key = None if fingerprint is None else ("fixed", free, length, fingerprint)
-        try:
-            plan = self._prepare(key, lambda: prepare_constrained_order_stack_plan(
-                model, spec, length=length, policy=self.policy, allowed_forbidden_symbols=allowed,
-            ), length=length)
-            return self._sample(plan.for_prefix(context))
-        except ValueError as exc:
-            return self._no_solution(exc, raise_on_fail)
+        plan = self._prepare(key, lambda: prepare_constrained_order_stack_plan(
+            model, spec, length=length, policy=self.policy, allowed_forbidden_symbols=allowed,
+        ), length=length)
+        return plan.for_prefix(context)
 
     def continue_sequence(self, prefix, length=50, constraints=None, **kwargs):
         return self.sample_sequence(length, prefix=prefix, constraints=constraints, **kwargs)

@@ -190,7 +190,7 @@ class MidiContinuatorBase:
             if viewpoint != start_padding and viewpoint != end_padding
         ]
 
-    def realize_vp_sequence(self, vp_seq):
+    def realize_vp_sequence(self, vp_seq, *, preceding_notes=None, prefer_start=None):
         raw_viewpoints = list(vp_seq)
         midi_store = self._midi_store()
         end_padding = getattr(midi_store, "end_padding", None)
@@ -202,11 +202,13 @@ class MidiContinuatorBase:
         domains = self._realization_domains(
             viewpoints,
             force_ending_realization=force_ending_realization,
+            prefer_start=preceding_notes is None if prefer_start is None else prefer_start,
         )
-        note_addresses = self._best_realization_address_sequence(domains)
+        initial = self._preceding_realization_costs(domains[0], preceding_notes) if preceding_notes else None
+        note_addresses = self._best_realization_address_sequence(domains, initial_costs=initial)
         return self.set_timing(note_addresses)
 
-    def _realization_domains(self, viewpoints, *, force_ending_realization=False):
+    def _realization_domains(self, viewpoints, *, force_ending_realization=False, prefer_start=True, strict_ending=False):
         midi_store = self._midi_store()
         domains = []
         for i, viewpoint in enumerate(viewpoints):
@@ -217,7 +219,7 @@ class MidiContinuatorBase:
                 raise ValueError(f"No MIDI realization for viewpoint: {viewpoint!r}")
 
             starting_realizations = []
-            if i == 0:
+            if i == 0 and prefer_start:
                 starting_realizations = [
                     address for address in realizations if self.is_starting_address(address)
                 ]
@@ -236,20 +238,18 @@ class MidiContinuatorBase:
                     ]
                     if start_and_end:
                         ending_realizations = start_and_end
-                if ending_realizations:
+                if ending_realizations or strict_ending:
                     realizations = ending_realizations
 
             domains.append(realizations)
         return domains
 
-    def _best_realization_address_sequence(self, domains):
-        if not domains:
+    def _best_realization_address_sequence(self, domains, *, initial_costs=None,
+                                          terminal_costs=None, transition_filter=None):
+        if not domains or any(not domain for domain in domains):
             return []
-        if len(domains) == 1:
-            return [domains[0][0]]
-
         features = [self._realization_domain_features(domain) for domain in domains]
-        costs = np.zeros(len(domains[0]), dtype=np.float64)
+        costs = np.zeros(len(domains[0]), dtype=np.float64) if initial_costs is None else np.asarray(initial_costs, dtype=np.float64).copy()
         backpointers = []
 
         for position in range(len(domains) - 1):
@@ -257,11 +257,18 @@ class MidiContinuatorBase:
                 features[position],
                 features[position + 1],
             )
+            if transition_filter is not None:
+                allowed = transition_filter(position, features[position], features[position + 1])
+                transition_costs = np.where(allowed, transition_costs, np.inf)
             total_costs = costs[:, None] + transition_costs
             best_previous = np.argmin(total_costs, axis=0)
             costs = total_costs[best_previous, np.arange(total_costs.shape[1])]
             backpointers.append(best_previous)
 
+        if terminal_costs is not None:
+            costs += terminal_costs
+        if not np.any(np.isfinite(costs)):
+            return []
         best_index = int(np.argmin(costs))
         indices = [0] * len(domains)
         indices[-1] = best_index
@@ -270,6 +277,23 @@ class MidiContinuatorBase:
             indices[position] = best_index
 
         return [domains[position][index] for position, index in enumerate(indices)]
+
+    def _preceding_realization_costs(self, domain, preceding_notes, *, viewpoint=None):
+        """Prefer occurrences connected to the played context, not phrase starts."""
+        last = preceding_notes[-1]
+        viewpoint = self.get_viewpoint(last) if viewpoint is None else viewpoint
+        addresses = [a for a in self._midi_store().viewpoints_realizations.get(viewpoint, ())
+                     if self._midi_store().is_canonical_address(a)]
+        right = self._realization_domain_features(domain)
+        costs = np.zeros(len(domain))
+        if addresses:
+            left = self._realization_domain_features(addresses)
+            costs = self._realization_transition_cost_matrix(left, right).min(axis=0)
+        # Earlier held notes in a simultaneous attack matter at the join too.
+        next_onset = last.start_time + max(0, last.duration + last.next_start_delta)
+        expected_overlap = bool(viewpoint[3]) or any(
+            note.get_end_time() > next_onset + 1e-9 for note in preceding_notes[:-1])
+        return costs + (right["overlaps_left"] != expected_overlap) * 10_000.0
 
     def _realization_domain_features(self, domain):
         sequence_positions = [self._address_sequence_position(address) for address in domain]
@@ -281,6 +305,7 @@ class MidiContinuatorBase:
                 [self._address_transform_index(address) for address in domain],
                 dtype=np.int64,
             ),
+            "delta": np.array([note.duration + note.next_start_delta for note in notes]),
             "overlaps_left": np.array([bool(note.overlaps_left()) for note in notes], dtype=bool),
             "overlaps_right": np.array([bool(note.overlaps_right()) for note in notes], dtype=bool),
         }

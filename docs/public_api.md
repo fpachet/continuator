@@ -44,7 +44,9 @@ get_start_vp()
 get_end_vp()
 get_viewpoint(note)
 get_vp_for_pitch(pitch)
-realize_vp_sequence(viewpoints)
+realize_vp_sequence(viewpoints, *, preceding_notes=None, prefer_start=None)
+prepare_piano_output(notes)
+produce(request, input_phrase=None, *, handoff_viewpoint=None)
 create_mido_sequence(notes, tempo=120, sustain=False)
 save_midi(notes, output_file, tempo=120, sustain=False)
 
@@ -72,6 +74,27 @@ RNG and raises ValueError if the pitch was never learned.
 phrases. Virtual augmentation uses one transform set for the symbolic memory;
 turning it on during learning transforms the existing base corpus as well.
 Use a new model to change an established virtual transform set.
+
+## Musical production modes
+
+```python
+from ctor.production import ProductionRequest, ProductionResult
+
+result = continuator.produce(ProductionRequest("continue", note_count=8), played_notes)
+```
+
+`produce` never learns. Continue extends the input; Answer also requires learned
+closure; Vary preserves template boundary groups and changes its middle; Generate
+uses a learned beginning without input. The output contains raw Notes, the
+accepted trace and JSON-safe details. Use `prepare_piano_output(result.notes)`
+for playback/display/export while retaining raw notes/handoff for continuation.
+Invalid combinations raise ValueError; valid infeasible requests return empty
+notes/trace with a failure code. Ranged production uses the same fixed-horizon
+policy at successive exact lengths, not the legacy first-hit sampler.
+
+See [the production contract](production_modes.md) for all defaults, fields,
+hard timing rules, 32-draw limit, failure examples and frontend integration.
+Run `python -m examples.production_modes` for all four examples.
 
 ## Generic symbols
 

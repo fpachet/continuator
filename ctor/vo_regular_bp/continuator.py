@@ -261,6 +261,11 @@ class VORegularBPContinuator(MidiContinuatorBase):
         for sequence in learned_sequences:
             self.realization_store.learn_sequence(sequence)
 
+    def produce(self, request, input_phrase=None, *, handoff_viewpoint=None):
+        """Produce a musical response without learning or modifying the input."""
+        from ctor.production import produce
+        return produce(self, request, input_phrase, handoff_viewpoint=handoff_viewpoint)
+
     def get_start_vp(self):
         return self.start_symbol
 
