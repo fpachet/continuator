@@ -4,6 +4,8 @@
 | --- | --- |
 | `ctor.continuator.Continuator2` | Stable MIDI entry point; subclasses VORegularBPContinuator. |
 | `ctor.vo_regular_bp.VORegularBPContinuator` | Note/viewpoint facade, phrase learning, explicit/virtual transposition. |
+| `ctor.production.ProductionRequest` | Frozen musical mode/options contract. |
+| `ctor.production.ProductionResult` | Raw notes, accepted trace and production/handoff metadata. |
 | `ctor.sequence_model.SequenceModel` | Generic symbols, lazy model, constrained generation, RNG and prepared inference cache. |
 | `ctor.sequence_model.Boundary` | Generic START/END markers. |
 | External `vo_regular_bp.OrderStackModel` | Variable-order transition counts and context graphs. |

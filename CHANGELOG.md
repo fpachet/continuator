@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Add `Continuator2.produce` and `ProductionRequest`/`ProductionResult` for Continue,
+  Answer, Vary and Generate without implicit learning. Keep legacy APIs/defaults.
+- Keep exact and ranged production on the configured fixed-horizon policy, with
+  strict END/return goals, full-prefix handoffs and a 32-draw request budget.
+- Add connected realization scoring, strict ending provenance, chord anchor key
+  constraints, hard timed anchors and raw/audible Vary comparison. Preserve raw
+  handoffs separately from copied piano output and expose rejection metadata.
+- Add runnable examples, production regression tests and a four-mode audit.
+
 - Default standard fixed-length MIDI and symbolic requests to fixed shared
   backoff with 2% escape. Keep local and independent policies selectable.
   Expose `escaped_orders` in MIDI traces. First-hit and virtual requests keep

@@ -11,14 +11,25 @@ flowchart LR
     A[Notes or symbols] --> B[Phrase memory]
     B --> C[Lazy model construction]
     C --> D[vo_regular_bp order stack]
-    E[Constraints and prefix] --> F[Prepared inference cache]
+    J[Production request and optional played phrase] --> K[Mode planner]
+    K --> E[Constraints and prefix]
+    E --> F[Prepared inference cache]
     D --> F
     F --> G[Generated symbols and trace]
     G --> H[MIDI realization memory]
-    H --> I[Notes and MIDI output]
+    H --> I[Raw notes and trace]
+    I --> L[Optional piano output copy]
+    L --> M[Playback and MIDI output]
 ```
 
 ## Responsibilities
+
+- `ctor/production.py`: caller-owned musical intent, option validation, fixed-horizon
+  planning, raw/played metadata and bounded Vary validation. It never learns.
+  Multi-key anchors are domain constraints expressed through the dependency's DFA
+  API, not a new inference engine. See [production_modes.md](production_modes.md).
+- `ctor/midi/piano.py`: copied one-piano playback normalization, separate from raw
+  realization and symbolic handoff.
 
 - `ctor/sequence_model.py`: symbolic learning, generation semantics, seeded RNG,
   backend preparation, inference cache, traces and lazy diagnostics. It delegates
@@ -64,6 +75,20 @@ Until generation starts from the supplied prefix, or hidden START if omitted.
 It uses the backend's shared first-hit tables and stops within a finite window.
 The stop symbol is included in the returned length. Prefixes are never returned.
 All positional constraints index only returned generated material.
+
+## Production and realization
+
+`Continuator2.produce` composes Continue, Answer, Vary and Generate over the same
+memory. Production uses validated fixed-horizon plans and log-mass feasibility;
+closed requests append END, and ranges try exact lengths under the same policy.
+A request-local backend is reused for at most 32 draws. No hidden learning or
+constraint relaxation occurs. Legacy fixed/first-hit generation keeps its defaults.
+
+Realization can score a connected prefix instead of preferring source starts.
+Production requires actual ending occurrences when END is requested. Vary adds
+hard attack-group transition masks and validates a separate piano preview. Timed
+anchors can be retimed only within the accepted viewpoint bins/overlap categories.
+Raw notes, traces and raw final handoff remain separate from repaired playback.
 
 ## Learning and caches
 

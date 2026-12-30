@@ -36,6 +36,14 @@ python -m ctor.ui.gradio_app
 
 Set `GRADIO_SERVER_PORT=8060` if the usual port is occupied.
 
+## Musical modes
+
+`Continuator2.produce(ProductionRequest(...), played_notes)` supports Continue,
+Answer, Vary and Generate without learning implicitly. See the
+[production contract](docs/production_modes.md) and run
+`python -m examples.production_modes`. Keep raw result notes/handoff for future
+continuation, and prepare a copied piano output for playback and export.
+
 ## MIDI generation
 
 ```python
