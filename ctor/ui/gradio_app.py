@@ -119,6 +119,7 @@ class Continuator_gradio:
             return
         sequence_to_render = self.sequence_without_terminal_end(generated_sequence)
         rendered_sequence = self.continuator.realize_vp_sequence(sequence_to_render)
+        rendered_sequence = self.continuator.prepare_piano_output(rendered_sequence)
         mido_sequence = self.continuator.create_mido_sequence(rendered_sequence)
         if self.listener is not None:
             self.listener.play_phrase(mido_sequence)
@@ -441,6 +442,7 @@ class Continuator_gradio:
             return []
         sequence_to_render = self.sequence_without_terminal_end(generated_sequence)
         rendered_sequence = self.continuator.realize_vp_sequence(sequence_to_render)
+        rendered_sequence = self.continuator.prepare_piano_output(rendered_sequence)
         mido_sequence = self.continuator.create_mido_sequence(rendered_sequence)
         if self.listener is not None:
             self.listener.play_phrase(mido_sequence)
